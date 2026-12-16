@@ -73,21 +73,12 @@ func TestVerifyNamespaceOwner(t *testing.T) {
 
 			it("fails if add-if-missing is false", func() {
 				tk.On("GetInput", "add-if-missing").Return("", false)
-				tk.On("GetInputList", "blocked_namespaces").Return([]string{"test-owner"}, false)
-				Expect(owner.VerifyNamespaceOwner(tk, o, r, s)).
-					To(MatchError("::error ::invalid namespace test-namespace"))
-			})
-
-			it("fails if namespace is blocked", func() {
-				tk.On("GetInput", "add-if-missing").Return("", false)
-				tk.On("GetInputList", "blocked_namespaces").Return([]string{"test-owner"}, false)
 				Expect(owner.VerifyNamespaceOwner(tk, o, r, s)).
 					To(MatchError("::error ::invalid namespace test-namespace"))
 			})
 
 			it("succeeds if add-if-missing is true", func() {
 				tk.On("GetInput", "add-if-missing").Return("true", true)
-				tk.On("GetInputList", "blocked_namespaces").Return([]string{"true"}, true)
 
 				r.On("GetContents", mock.Anything, "test-owner", "test-repository", filepath.Join("v1", "test-namespace.json"), rOpts).
 					Return(&github.RepositoryContent{
@@ -111,10 +102,29 @@ func TestVerifyNamespaceOwner(t *testing.T) {
 			})
 		})
 
+		context("restricted namespace", func() {
+			it("fails without reading the namespaces repository", func() {
+				rtk := &toolkit.MockToolkit{}
+				rtk.On("GetInput", "owner").Return("test-owner", true)
+				rtk.On("GetInput", "repository").Return("test-repository", true)
+				rtk.On("GetInput", "namespace").Return("buildpacksio", true)
+				rtk.On("GetInput", "user").
+					Return(asJSONString(github.User{ID: github.Ptr(int64(1)), Login: github.Ptr("test-user")}), true)
+				rtk.On("GetInput", "add-if-missing").Return("", false)
+
+				rr := &services.MockRepositoriesService{}
+				rr.On("GetContents", mock.Anything, "test-owner", "test-repository", filepath.Join("v1", "buildpacksio.json"), rOpts).
+					Return(nil, nil, &github.Response{Response: &http.Response{StatusCode: http.StatusNotFound}}, nil)
+
+				Expect(owner.VerifyNamespaceOwner(rtk, o, rr, s)).
+					To(MatchError("::error ::The namespace 'buildpacksio' is restricted."))
+				Expect(rr.Calls).To(BeEmpty())
+			})
+		})
+
 		context("user-owned namespace", func() {
 			it.Before(func() {
 				tk.On("GetInput", "add-if-missing").Return("", false)
-				tk.On("GetInputList", "blocked_namespaces").Return([]string{"test-owner"}, false)
 				o.On("List", mock.Anything, "test-user", mock.Anything).
 					Return([]*github.Organization{}, &github.Response{}, nil)
 			})
@@ -142,7 +152,6 @@ func TestVerifyNamespaceOwner(t *testing.T) {
 		context("organization-owned namespace", func() {
 			it.Before(func() {
 				tk.On("GetInput", "add-if-missing").Return("", false)
-				tk.On("GetInputList", "blocked_namespaces").Return([]string{""}, false)
 				r.On("GetContents", mock.Anything, "test-owner", "test-repository", filepath.Join("v1", "test-namespace.json"), rOpts).
 					Return(&github.RepositoryContent{
 						Content: github.Ptr(asJSONString(namespace.Namespace{Owners: []namespace.Owner{{ID: 1, Type: namespace.OrganizationType}}})),

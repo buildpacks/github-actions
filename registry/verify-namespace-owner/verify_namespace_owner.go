@@ -42,13 +42,13 @@ func VerifyNamespaceOwner(tk toolkit.Toolkit, organizations services.Organizatio
 		return toolkit.FailedErrorf("unable to unmarshal user\n%w", err)
 	}
 
+	if namespace.IsRestricted(c.Namespace) {
+		return toolkit.FailedErrorf("The namespace '%s' is restricted.", c.Namespace)
+	}
+
 	n, err := getNamespace(tk, c, user, repositories, strategy)
 	if err != nil {
 		return err
-	}
-
-	if isBlockedNamespaces(config{}) {
-		return toolkit.FailedErrorf("The namespace '%s' is restricted.", c.Namespace)
 	}
 
 	if namespace.IsOwner(n.Owners, namespace.ByUser(*user.ID)) {
@@ -70,12 +70,11 @@ func VerifyNamespaceOwner(tk toolkit.Toolkit, organizations services.Organizatio
 }
 
 type config struct {
-	User              string
-	Owner             string
-	Repository        string
-	Namespace         string
-	AddIfMissing      bool
-	blockedNamespaces []string
+	User         string
+	Owner        string
+	Repository   string
+	Namespace    string
+	AddIfMissing bool
 }
 
 func parseConfig(tk toolkit.Toolkit) (config, error) {
@@ -102,12 +101,6 @@ func parseConfig(tk toolkit.Toolkit) (config, error) {
 	c.Namespace, ok = tk.GetInput("namespace")
 	if !ok {
 		return config{}, toolkit.FailedError("namespace must be set")
-	}
-
-	c.blockedNamespaces, ok = tk.GetInputList("blocked_namespaces")
-	if !ok {
-		defaultBlockedNamespaces := []string{"cncf", "buildpacks", "cnb", "buildpacksio", "buildpack"}
-		c.blockedNamespaces = defaultBlockedNamespaces
 	}
 
 	if s, ok := tk.GetInput("add-if-missing"); ok {
@@ -194,13 +187,4 @@ func listOrganizations(user string, organizations services.OrganizationsService)
 	}
 
 	return ids, nil
-}
-
-func isBlockedNamespaces(c config) bool {
-	for _, name := range c.blockedNamespaces {
-		if c.Namespace == name {
-			return true
-		}
-	}
-	return false
 }
