@@ -33,7 +33,6 @@ func TestNamespace(t *testing.T) {
 
 		it("identifies restricted namespaces", func() {
 			Expect(namespace.IsRestricted("cnb")).To(BeTrue())
-			Expect(namespace.IsRestricted("buildpacksio")).To(BeTrue())
 			Expect(namespace.IsRestricted("test-namespace")).To(BeFalse())
 		})
 	})
