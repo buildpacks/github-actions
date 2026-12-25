@@ -22,7 +22,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/google/go-github/v89/github"
+	"github.com/google/go-github/v94/github"
 	. "github.com/onsi/gomega"
 	"github.com/sclevine/spec"
 	"github.com/sclevine/spec/report"
@@ -61,7 +61,7 @@ func TestVerifyNamespaceOwner(t *testing.T) {
 			tk.On("GetInput", "repository").Return("test-repository", true)
 			tk.On("GetInput", "namespace").Return("test-namespace", true)
 			tk.On("GetInput", "user").
-				Return(asJSONString(github.User{ID: github.Ptr(int64(1)), Login: github.Ptr("test-user")}), true)
+				Return(asJSONString(github.User{ID: new(int64(1)), Login: new("test-user")}), true)
 		})
 
 		context("unknown namespace", func() {
@@ -91,20 +91,20 @@ func TestVerifyNamespaceOwner(t *testing.T) {
 
 				r.On("GetContents", mock.Anything, "test-owner", "test-repository", filepath.Join("v1", "test-namespace.json"), rOpts).
 					Return(&github.RepositoryContent{
-						Content: github.Ptr(asJSONString(namespace.Namespace{Owners: []namespace.Owner{{ID: 1, Type: namespace.UserType}}})),
+						Content: new(asJSONString(namespace.Namespace{Owners: []namespace.Owner{{ID: 1, Type: namespace.UserType}}})),
 					}, nil, nil, nil)
 
 				c := asJSONString(namespace.Namespace{Owners: []namespace.Owner{{ID: 1, Type: namespace.UserType}}})
 
 				r.On("CreateFile", mock.Anything, "test-owner", "test-repository", filepath.Join("v1", "test-namespace.json"), &github.RepositoryContentFileOptions{
 					Author: &github.CommitAuthor{
-						Name:  github.Ptr("buildpacks-bot"),
-						Email: github.Ptr("cncf-buildpacks-maintainers@lists.cncf.io"),
+						Name:  new("buildpacks-bot"),
+						Email: new("cncf-buildpacks-maintainers@lists.cncf.io"),
 					},
-					Message: github.Ptr("New Namespace: test-namespace"),
+					Message: new("New Namespace: test-namespace"),
 					Content: []byte(c),
 				}).Return(&github.RepositoryContentResponse{
-					Content: &github.RepositoryContent{Content: github.Ptr(c)},
+					Content: &github.RepositoryContent{Content: new(c)},
 				}, nil, nil)
 
 				Expect(owner.VerifyNamespaceOwner(tk, o, r, s)).To(Succeed())
@@ -122,7 +122,7 @@ func TestVerifyNamespaceOwner(t *testing.T) {
 			it("fails if user does not own", func() {
 				r.On("GetContents", mock.Anything, "test-owner", "test-repository", filepath.Join("v1", "test-namespace.json"), rOpts).
 					Return(&github.RepositoryContent{
-						Content: github.Ptr(asJSONString(namespace.Namespace{Owners: []namespace.Owner{{ID: 2, Type: namespace.UserType}}})),
+						Content: new(asJSONString(namespace.Namespace{Owners: []namespace.Owner{{ID: 2, Type: namespace.UserType}}})),
 					}, nil, nil, nil)
 
 				Expect(owner.VerifyNamespaceOwner(tk, o, r, s)).
@@ -132,7 +132,7 @@ func TestVerifyNamespaceOwner(t *testing.T) {
 			it("succeeds if user does own", func() {
 				r.On("GetContents", mock.Anything, "test-owner", "test-repository", filepath.Join("v1", "test-namespace.json"), rOpts).
 					Return(&github.RepositoryContent{
-						Content: github.Ptr(asJSONString(namespace.Namespace{Owners: []namespace.Owner{{ID: 1, Type: namespace.UserType}}})),
+						Content: new(asJSONString(namespace.Namespace{Owners: []namespace.Owner{{ID: 1, Type: namespace.UserType}}})),
 					}, nil, nil, nil)
 
 				Expect(owner.VerifyNamespaceOwner(tk, o, r, s)).To(Succeed())
@@ -145,7 +145,7 @@ func TestVerifyNamespaceOwner(t *testing.T) {
 				tk.On("GetInputList", "blocked_namespaces").Return([]string{""}, false)
 				r.On("GetContents", mock.Anything, "test-owner", "test-repository", filepath.Join("v1", "test-namespace.json"), rOpts).
 					Return(&github.RepositoryContent{
-						Content: github.Ptr(asJSONString(namespace.Namespace{Owners: []namespace.Owner{{ID: 1, Type: namespace.OrganizationType}}})),
+						Content: new(asJSONString(namespace.Namespace{Owners: []namespace.Owner{{ID: 1, Type: namespace.OrganizationType}}})),
 					}, nil, nil, nil)
 			})
 
@@ -159,7 +159,7 @@ func TestVerifyNamespaceOwner(t *testing.T) {
 
 			it("succeeds if user does own", func() {
 				o.On("List", mock.Anything, "test-user", mock.Anything).
-					Return([]*github.Organization{{ID: github.Ptr(int64(1))}}, &github.Response{}, nil)
+					Return([]*github.Organization{{ID: new(int64(1))}}, &github.Response{}, nil)
 
 				Expect(owner.VerifyNamespaceOwner(tk, o, r, s)).To(Succeed())
 			})

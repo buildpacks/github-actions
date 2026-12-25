@@ -40,9 +40,9 @@ func WaitForCompletion(number int, url string, tk toolkit.Toolkit, issues servic
 		}
 
 		for _, l := range issue.Labels {
-			if *l.Name == RequestFailureLabel {
+			if l.Name == RequestFailureLabel {
 				return toolkit.FailedErrorf("Registry request %s failed", url)
-			} else if *l.Name == RequestSuccessLabel {
+			} else if l.Name == RequestSuccessLabel {
 				fmt.Printf("Registry request %s succeeded\n", url)
 				return nil
 			}
