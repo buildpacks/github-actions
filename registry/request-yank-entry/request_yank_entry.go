@@ -20,7 +20,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/google/go-github/v89/github"
+	"github.com/google/go-github/v94/github"
 	"github.com/pelletier/go-toml/v2"
 	"gopkg.in/retry.v1"
 
@@ -44,9 +44,9 @@ func RequestYankEntry(tk toolkit.Toolkit, issues services.IssuesService, strateg
 		return toolkit.FailedErrorf("unable to marshal to TOML\n%w", err)
 	}
 
-	req := &github.IssueRequest{
-		Title: github.Ptr(fmt.Sprintf("YANK %s@%s", c.ID, c.Version)),
-		Body:  github.Ptr(fmt.Sprintf("```\n%s\n```", string(body))),
+	req := github.CreateIssueRequest{
+		Title: fmt.Sprintf("YANK %s@%s", c.ID, c.Version),
+		Body:  new(fmt.Sprintf("```\n%s\n```", string(body))),
 	}
 
 	issue, _, err := issues.Create(context.Background(), "buildpacks", "registry-index", req)
