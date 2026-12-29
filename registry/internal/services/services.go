@@ -19,13 +19,13 @@ package services
 import (
 	"context"
 
-	"github.com/google/go-github/v89/github"
+	"github.com/google/go-github/v94/github"
 )
 
 //go:generate mockery --all  --inpackage --case=underscore
 
 type IssuesService interface {
-	Create(ctx context.Context, owner string, repo string, issue *github.IssueRequest) (*github.Issue, *github.Response, error)
+	Create(ctx context.Context, owner string, repo string, issue github.CreateIssueRequest) (*github.Issue, *github.Response, error)
 	Get(ctx context.Context, owner string, repo string, number int) (*github.Issue, *github.Response, error)
 }
 

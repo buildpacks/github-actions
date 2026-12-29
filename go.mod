@@ -8,7 +8,7 @@ go 1.27.0
 require (
 	github.com/buildpacks/libcnb v1.30.4
 	github.com/google/go-containerregistry v0.22.1
-	github.com/google/go-github/v89 v89.0.0
+	github.com/google/go-github/v94 v94.0.0
 	github.com/onsi/gomega v1.45.0
 	github.com/pelletier/go-toml/v2 v2.4.3
 	github.com/sclevine/spec v1.4.0
@@ -30,6 +30,7 @@ require (
 	github.com/stretchr/objx v0.8.0 // indirect
 	go.yaml.in/yaml/v3 v3.0.6 // indirect
 	golang.org/x/net v0.65.0 // indirect
+	golang.org/x/oauth2 v0.38.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect
 	golang.org/x/sys v0.51.0 // indirect
 	golang.org/x/text v0.45.0 // indirect

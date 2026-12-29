@@ -21,7 +21,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/google/go-github/v89/github"
+	"github.com/google/go-github/v94/github"
 	"gopkg.in/retry.v1"
 
 	"github.com/buildpacks/github-actions/internal/toolkit"

@@ -23,7 +23,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/google/go-github/v89/github"
+	"github.com/google/go-github/v94/github"
 	. "github.com/onsi/gomega"
 	"github.com/sclevine/spec"
 	"github.com/sclevine/spec/report"
@@ -73,10 +73,10 @@ func TestAddEntry(t *testing.T) {
 			it("creates new index", func() {
 				r.On("CreateFile", mock.Anything, "test-owner", "test-repository", filepath.Join("te", "st", "test-namespace_test-name"), &github.RepositoryContentFileOptions{
 					Author: &github.CommitAuthor{
-						Name:  github.Ptr("buildpacks-bot"),
-						Email: github.Ptr("cncf-buildpacks-maintainers@lists.cncf.io"),
+						Name:  new("buildpacks-bot"),
+						Email: new("cncf-buildpacks-maintainers@lists.cncf.io"),
 					},
-					Message: github.Ptr("ADD test-namespace/test-name@test-version"),
+					Message: new("ADD test-namespace/test-name@test-version"),
 					Content: []byte(fmt.Sprintf("%s\n", asJSONString(index.Entry{
 						Namespace: "test-namespace",
 						Name:      "test-name",
@@ -94,13 +94,13 @@ func TestAddEntry(t *testing.T) {
 			it("fails if version already exists", func() {
 				r.On("GetContents", mock.Anything, "test-owner", "test-repository", filepath.Join("te", "st", "test-namespace_test-name"), rOpts).
 					Return(&github.RepositoryContent{
-						Content: github.Ptr(asJSONString(index.Entry{
+						Content: new(asJSONString(index.Entry{
 							Namespace: "test-namespace",
 							Name:      "test-name",
 							Version:   "test-version",
 							Address:   "test-address",
 						})),
-						SHA: github.Ptr("test-sha"),
+						SHA: new("test-sha"),
 					}, nil, nil, nil)
 
 				Expect(entry.AddEntry(tk, r, s)).
@@ -110,21 +110,21 @@ func TestAddEntry(t *testing.T) {
 			it("adds entry to index", func() {
 				r.On("GetContents", mock.Anything, "test-owner", "test-repository", filepath.Join("te", "st", "test-namespace_test-name"), rOpts).
 					Return(&github.RepositoryContent{
-						Content: github.Ptr(asJSONString(index.Entry{
+						Content: new(asJSONString(index.Entry{
 							Namespace: "another-namespace",
 							Name:      "test-name",
 							Version:   "test-version",
 							Address:   "test-address",
 						})),
-						SHA: github.Ptr("test-sha"),
+						SHA: new("test-sha"),
 					}, nil, nil, nil)
 
 				r.On("CreateFile", mock.Anything, "test-owner", "test-repository", filepath.Join("te", "st", "test-namespace_test-name"), &github.RepositoryContentFileOptions{
 					Author: &github.CommitAuthor{
-						Name:  github.Ptr("buildpacks-bot"),
-						Email: github.Ptr("cncf-buildpacks-maintainers@lists.cncf.io"),
+						Name:  new("buildpacks-bot"),
+						Email: new("cncf-buildpacks-maintainers@lists.cncf.io"),
 					},
-					Message: github.Ptr("ADD test-namespace/test-name@test-version"),
+					Message: new("ADD test-namespace/test-name@test-version"),
 					Content: []byte(fmt.Sprintf(
 						"%s\n%s\n",
 						asJSONString(index.Entry{
@@ -140,7 +140,7 @@ func TestAddEntry(t *testing.T) {
 							Address:   "test-address",
 						}),
 					)),
-					SHA: github.Ptr("test-sha"),
+					SHA: new("test-sha"),
 				}).
 					Return(nil, nil, nil)
 
